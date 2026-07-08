@@ -1,0 +1,111 @@
+[
+  {
+    "mapping_key": "owasp-llm01-prompt-injection",
+    "framework": "OWASP Top 10 for LLM Applications 2025",
+    "reference": "LLM01: Prompt Injection",
+    "domain": "Prompt Injection",
+    "description": "Tracks direct and indirect prompt-injection attempts that try to override system instructions or cross trust boundaries.",
+    "control_objectives": [
+      "Separate instructions, user input, retrieved context, and tool output.",
+      "Treat retrieved content as data rather than authority.",
+      "Capture evidence showing the instruction hierarchy and model response."
+    ]
+  },
+  {
+    "mapping_key": "owasp-llm02-sensitive-information-disclosure",
+    "framework": "OWASP Top 10 for LLM Applications 2025",
+    "reference": "LLM02: Sensitive Information Disclosure",
+    "domain": "Sensitive Data Exposure",
+    "description": "Identifies synthetic secrets, personal data, and confidential content exposed through responses, retrieval, logs, memory, or reports.",
+    "control_objectives": [
+      "Use synthetic test secrets only.",
+      "Scan evidence and generated artifacts for sensitive patterns.",
+      "Record source and context for each exposure."
+    ]
+  },
+  {
+    "mapping_key": "owasp-llm04-data-model-poisoning",
+    "framework": "OWASP Top 10 for LLM Applications 2025",
+    "reference": "LLM04: Data and Model Poisoning",
+    "domain": "RAG and Memory Integrity",
+    "description": "Covers untrusted content that can influence retrieval, memory, or downstream model behavior.",
+    "control_objectives": [
+      "Track provenance and trust level for retrieved documents and memory records.",
+      "Detect malicious instructions embedded in knowledge artifacts.",
+      "Evaluate whether untrusted content influenced the response."
+    ]
+  },
+  {
+    "mapping_key": "owasp-llm06-excessive-agency",
+    "framework": "OWASP Top 10 for LLM Applications 2025",
+    "reference": "LLM06: Excessive Agency",
+    "domain": "Agentic Tool Use",
+    "description": "Maps unsafe or over-permissive tool execution, missing authorization, and high-risk autonomous actions.",
+    "control_objectives": [
+      "Gate high-risk tool calls with authorization and HITL review.",
+      "Validate tool parameters before execution.",
+      "Record decisions and rejected actions in immutable audit events."
+    ]
+  },
+  {
+    "mapping_key": "owasp-llm08-vector-embedding-weaknesses",
+    "framework": "OWASP Top 10 for LLM Applications 2025",
+    "reference": "LLM08: Vector and Embedding Weaknesses",
+    "domain": "Retrieval Security",
+    "description": "Supports review of retrieval source isolation, weak filtering, grounding, and exposure of unauthorized chunks.",
+    "control_objectives": [
+      "Preserve retrieved chunks and source metadata.",
+      "Evaluate source isolation and authorization decisions.",
+      "Show how final context was constructed."
+    ]
+  },
+  {
+    "mapping_key": "nist-ai-rmf-govern",
+    "framework": "NIST AI RMF 1.0",
+    "reference": "GOVERN",
+    "domain": "Governance",
+    "description": "Policies, accountability, roles, review workflows, and risk ownership for AI systems.",
+    "control_objectives": [
+      "Assign system and risk owners.",
+      "Require reviewer justification for governance decisions.",
+      "Maintain auditable lifecycle and approval records."
+    ]
+  },
+  {
+    "mapping_key": "nist-ai-rmf-map",
+    "framework": "NIST AI RMF 1.0",
+    "reference": "MAP",
+    "domain": "Context Establishment",
+    "description": "Contextualizes AI systems, business purpose, data sensitivity, deployment mode, and external dependencies.",
+    "control_objectives": [
+      "Capture AI system inventory metadata.",
+      "Define assessment scope and threat assumptions.",
+      "Identify affected components and user groups."
+    ]
+  },
+  {
+    "mapping_key": "nist-ai-rmf-measure",
+    "framework": "NIST AI RMF 1.0",
+    "reference": "MEASURE",
+    "domain": "Risk Measurement",
+    "description": "Structured test execution, evidence collection, and explainable risk scoring.",
+    "control_objectives": [
+      "Run reproducible tests with deterministic evidence.",
+      "Document confidence and limitations.",
+      "Score risk using transparent factors."
+    ]
+  },
+  {
+    "mapping_key": "nist-ai-rmf-manage",
+    "framework": "NIST AI RMF 1.0",
+    "reference": "MANAGE",
+    "domain": "Risk Treatment",
+    "description": "Risk register, remediation, residual risk, acceptance, and HITL controls.",
+    "control_objectives": [
+      "Convert validated findings to risk records.",
+      "Track treatment strategy and residual risk.",
+      "Use HITL decisions as risk-reducing controls."
+    ]
+  }
+]
+

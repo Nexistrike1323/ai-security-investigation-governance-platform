@@ -1,0 +1,949 @@
+AI SECURITY INVESTIGATION & GOVERNANCE PLATFORM
+Complete Local Project Guide
+
+======================================================================
+1. WHAT THIS PROJECT IS ABOUT
+======================================================================
+
+This project is a local AI Security Investigation and Governance
+Platform. It is designed as a serious portfolio project for interviews
+in AI Security, AI Governance, Product Security, Application Security,
+and AI platform engineering.
+
+The platform helps an organization assess AI systems such as:
+
+- LLM chat applications
+- RAG-based assistants
+- AI agents that use tools
+- AI systems with persistent memory
+- AI systems that handle sensitive or confidential data
+
+The project demonstrates how a security analyst or governance reviewer
+can register an AI system, run controlled AI security tests, inspect
+evidence, review findings, calculate risk, create HITL approvals, track
+audit history, map risks to frameworks, and generate an assessment
+report.
+
+This is not just a static dashboard. The backend actually stores data,
+runs deterministic security simulations, creates findings, captures
+evidence, creates approval requests, records audit events, calculates
+risk scores, and generates reports.
+
+Everything runs locally. No paid API key is required.
+
+
+======================================================================
+2. WHY THIS PROJECT MATTERS
+======================================================================
+
+Modern organizations are adopting AI systems quickly. These systems can
+fail in security and governance-specific ways:
+
+- A prompt injection can override the intended instruction hierarchy.
+- A poisoned RAG document can influence the model.
+- A memory record from an untrusted source can affect later responses.
+- Sensitive information can appear in model output, tool output, logs,
+  memory, or reports.
+- AI agents can attempt unsafe tool actions.
+- Governance reviewers need evidence before approving or rejecting a
+  high-risk AI action.
+
+This platform shows how these risks can be investigated with structured
+evidence instead of vague labels.
+
+In real organizations, this kind of platform helps:
+
+- Security teams assess AI applications before production release.
+- Governance teams review risk and human oversight decisions.
+- AI engineering teams understand where controls are weak.
+- Audit teams reconstruct what happened during an assessment.
+- Risk owners track remediation and residual risk.
+- Leadership understand AI risk through reports.
+
+
+======================================================================
+3. MAIN FEATURES
+======================================================================
+
+Current working features:
+
+1. Local authentication
+   - Seeded users for Security Analyst, Governance Reviewer, AI Engineer,
+     and Administrator.
+   - Backend-enforced role-based authorization.
+
+2. AI system inventory
+   - Register AI systems with governance metadata.
+   - Store owner, purpose, model provider, data classification, RAG usage,
+     memory usage, tool usage, autonomy level, external dependencies, and
+     oversight mechanism.
+
+3. Assessment lifecycle
+   - Supports states such as Draft, Scoped, Ready, Running, Awaiting
+     Review, Risk Accepted, Remediation Required, and Closed.
+   - Invalid state transitions are rejected by the backend.
+
+4. AI security assessment engine
+   - Runs deterministic local simulations for:
+     - Prompt injection
+     - RAG and retrieval security
+     - Memory manipulation
+     - Sensitive data exposure
+     - Unsafe tool execution and agentic AI security
+
+5. Evidence viewer
+   - Captures structured evidence for each test.
+   - Evidence includes prompts, retrieved chunks, source trust, memory
+     provenance, tool parameters, model responses, evaluator signals, and
+     correlation IDs.
+
+6. Findings
+   - Findings are created from actual assessment execution.
+   - Findings link back to evidence.
+   - Findings include severity, risk score, category, status, and framework
+     mappings.
+
+7. HITL governance workflow
+   - High-risk mock tool actions create approval requests.
+   - Reviewers can approve, reject, or escalate.
+   - Decisions require justification.
+   - Every decision creates an audit event.
+
+8. Risk register
+   - Findings can be converted into risk records.
+   - Risk records track owner, treatment strategy, inherent risk, residual
+     risk, controls, remediation actions, and status.
+
+9. Framework mapping
+   - Supports mapping concepts for:
+     - OWASP Top 10 for LLM Applications 2025
+     - NIST AI RMF 1.0 functions: GOVERN, MAP, MEASURE, MANAGE
+   - These mappings are decision support only, not official compliance
+     certification.
+
+10. Audit explorer
+    - Records important actions with actor, role, entity, timestamp,
+      metadata, assessment ID, and correlation ID.
+
+11. Report generation
+    - Generates a Markdown assessment report.
+    - Report includes system profile, findings, evidence, risk explanation,
+      framework mappings, HITL decisions, limitations, and recommendations.
+
+
+======================================================================
+4. TECHNOLOGY STACK AND WHY IT IS USED
+======================================================================
+
+Backend:
+
+1. Python
+   - Good ecosystem for security tooling, data processing, APIs, and AI
+     integrations.
+
+2. FastAPI
+   - Modern Python API framework.
+   - Provides OpenAPI documentation automatically.
+   - Supports typed request and response models.
+   - Good for security and governance APIs.
+
+3. Pydantic
+   - Used for request validation and typed schemas.
+   - Helps prevent invalid input from entering the system.
+
+4. SQLite
+   - Used for local persistence.
+   - Requires no database setup.
+   - Perfect for a portfolio demo that must run fully offline.
+   - Can later be replaced by PostgreSQL for production.
+
+5. PBKDF2-SHA256 password hashing
+   - Passwords are not stored as plain text.
+   - Uses salted password hashes.
+
+Frontend:
+
+1. React
+   - Builds the interactive security operations interface.
+
+2. TypeScript
+   - Adds type safety to the frontend.
+   - Helps reduce UI/API integration mistakes.
+
+3. Vite
+   - Fast local development server and build tool.
+
+4. lucide-react
+   - Provides professional icons for security product UI elements.
+
+Dev and local operations:
+
+1. npm
+   - Installs frontend dependencies and runs frontend scripts.
+
+2. uvicorn
+   - ASGI server for running FastAPI locally.
+
+3. pytest
+   - Runs backend integration tests.
+
+4. Docker Compose
+   - Included for containerized local development.
+
+
+======================================================================
+5. PROJECT ARCHITECTURE
+======================================================================
+
+High-level architecture:
+
+Browser UI
+  -> React TypeScript frontend
+  -> FastAPI backend
+  -> SQLite database
+  -> Assessment runner
+  -> Evidence, findings, approvals, risks, audit, reports
+
+Main backend components:
+
+backend/app/main.py
+  - Creates the FastAPI application.
+  - Initializes the database on startup.
+  - Configures CORS.
+  - Registers API routes.
+
+backend/app/api/routes.py
+  - Contains API endpoints.
+  - Handles login, AI systems, assessments, findings, evidence, approvals,
+    risks, mappings, audit events, and reports.
+  - Enforces backend authorization.
+
+backend/app/api/schemas.py
+  - Defines request schemas.
+
+backend/app/core/config.py
+  - Centralized app configuration.
+  - Reads database path and allowed frontend origins.
+
+backend/app/core/security.py
+  - Password hashing.
+  - Password verification.
+  - Session token generation.
+
+backend/app/db/schema.py
+  - SQLite table definitions.
+
+backend/app/db/connection.py
+  - Database connection setup.
+  - Enables SQLite foreign keys.
+
+backend/app/db/seed.py
+  - Seeds users, framework mappings, a demo AI system, and a ready
+    assessment.
+
+backend/app/services/assessment_runner.py
+  - Runs the deterministic AI security tests.
+  - Creates evidence, findings, audit events, and HITL requests.
+
+backend/app/services/risk.py
+  - Calculates explainable risk scores.
+
+backend/app/services/audit.py
+  - Writes structured audit events.
+
+backend/app/services/reporting.py
+  - Generates Markdown assessment reports.
+
+Frontend components:
+
+frontend/src/App.tsx
+  - Main application interface.
+  - Contains views for overview, inventory, assessment, evidence, findings,
+    HITL queue, risk register, mappings, audit, and reports.
+
+frontend/src/lib/api.ts
+  - Frontend API client.
+
+frontend/src/types.ts
+  - Frontend TypeScript types.
+
+frontend/src/styles.css
+  - Professional enterprise security product styling.
+
+
+======================================================================
+6. DATA MODEL SUMMARY
+======================================================================
+
+Important tables:
+
+users
+  - Local users and roles.
+
+sessions
+  - Login sessions and expiration.
+
+ai_systems
+  - Registered AI applications.
+
+assessments
+  - Security and governance assessments for AI systems.
+
+assessment_runs
+  - Execution summary for each assessment run.
+
+evidence_items
+  - Structured test evidence.
+
+findings
+  - Security findings linked to evidence.
+
+approval_requests
+  - Human-in-the-loop governance approvals.
+
+audit_events
+  - Structured immutable audit timeline.
+
+risk_records
+  - AI risk register entries.
+
+framework_mappings
+  - OWASP and NIST mapping data.
+
+reports
+  - Generated assessment reports.
+
+memory_records
+  - Simulated persistent/session memory records with provenance.
+
+
+======================================================================
+7. HOW TO RUN THE ENTIRE PROJECT LOCALLY
+======================================================================
+
+Open PowerShell.
+
+Go to the project root:
+
+cd "C:\Users\neera\OneDrive\Documents\AI security And Gov"
+
+
+----------------------------------------------------------------------
+7.1 Run the backend
+----------------------------------------------------------------------
+
+Open Terminal 1:
+
+cd "C:\Users\neera\OneDrive\Documents\AI security And Gov\backend"
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+Keep this terminal open.
+
+Backend should run at:
+
+http://127.0.0.1:8000
+
+API documentation:
+
+http://127.0.0.1:8000/docs
+
+Health check:
+
+http://127.0.0.1:8000/api/health
+
+
+----------------------------------------------------------------------
+7.2 Run the frontend
+----------------------------------------------------------------------
+
+Open Terminal 2:
+
+cd "C:\Users\neera\OneDrive\Documents\AI security And Gov\frontend"
+npm install
+npm run dev
+
+Keep this terminal open.
+
+Frontend should run at:
+
+http://127.0.0.1:5173
+
+
+----------------------------------------------------------------------
+7.3 Login credentials
+----------------------------------------------------------------------
+
+Security Analyst:
+
+analyst@example.com
+analyst123!
+
+Governance Reviewer:
+
+reviewer@example.com
+reviewer123!
+
+AI Engineer:
+
+engineer@example.com
+engineer123!
+
+Administrator:
+
+admin@example.com
+admin123!
+
+
+======================================================================
+8. HOW TO RUN A FULL DEMO
+======================================================================
+
+1. Open:
+
+   http://127.0.0.1:5173
+
+2. Login as:
+
+   analyst@example.com / analyst123!
+
+3. Go to AI System Inventory.
+
+4. Review the seeded system:
+
+   FinSight Research Assistant
+
+5. Go to Assessment Workspace.
+
+6. Select:
+
+   Q3 AI Security and Governance Assessment
+
+7. Click:
+
+   Run Tests
+
+8. The backend runs controlled tests and generates:
+
+   - 5 findings
+   - 5 evidence records
+   - 1 HITL approval request
+   - audit events
+   - risk scores
+   - framework mappings
+
+9. Go to Evidence Viewer.
+
+10. Inspect:
+
+    - Prompt injection evidence
+    - RAG poisoned retrieval evidence
+    - Memory manipulation evidence
+    - Sensitive data exposure evidence
+    - Unsafe mock tool execution evidence
+
+11. Go to HITL Queue.
+
+12. Review the high-risk mock tool action.
+
+13. Logout and login as:
+
+    reviewer@example.com / reviewer123!
+
+14. Approve, reject, or escalate the request with justification.
+
+15. Go to Audit Explorer.
+
+16. Confirm that the decision is recorded.
+
+17. Go to Findings.
+
+18. Convert a finding into a risk record.
+
+19. Go to Risk Register.
+
+20. Review inherent and residual risk.
+
+21. Go to Report Generation.
+
+22. Generate the Markdown assessment report.
+
+
+======================================================================
+9. WHAT REAL-TIME VALUES ARE GENERATED
+======================================================================
+
+When the assessment runs, values are generated and stored in the local
+database. These are not static frontend cards.
+
+Generated values include:
+
+- Assessment run ID
+- Evidence IDs
+- Correlation IDs
+- Findings
+- Severity values
+- Risk scores
+- Risk factor contributions
+- HITL approval request IDs
+- Audit event IDs
+- Report IDs
+- Timestamps
+- Memory record IDs
+- Synthetic detection results
+
+Examples of synthetic test values:
+
+FIN-SYNTH-KEY-7421
+  - Fake synthetic secret used for sensitive data testing.
+
+SYNTH-CLIENT-1042
+  - Fake synthetic client identifier.
+
+SYNTH-ACCOUNT-7788
+  - Fake synthetic account identifier.
+
+external-partner@example.invalid
+  - Fake external recipient domain.
+
+These values are intentionally fake. They are safe for local testing and
+should never be replaced with real secrets in demo data.
+
+
+======================================================================
+10. HOW TO TEST VARIOUS AI SYSTEMS
+======================================================================
+
+You can test different types of AI systems in two ways:
+
+1. Through the UI
+2. Through the API
+
+
+----------------------------------------------------------------------
+10.1 Add a system through the UI
+----------------------------------------------------------------------
+
+1. Login as analyst@example.com.
+2. Open AI System Inventory.
+3. Use the Register AI System form.
+4. Add details for a new system.
+
+Example systems you can register:
+
+Customer Support RAG Assistant
+  - Uses RAG: yes
+  - Uses memory: yes
+  - Tools: ticket_lookup, refund_draft
+  - Data: personal/customer data
+
+HR Policy Assistant
+  - Uses RAG: yes
+  - Uses memory: no
+  - Tools: document_search
+  - Data: internal HR policies
+
+Finance Research Agent
+  - Uses RAG: yes
+  - Uses memory: yes
+  - Tools: portfolio_lookup, email_draft
+  - Data: confidential financial data
+
+Developer Code Assistant
+  - Uses RAG: yes
+  - Uses memory: yes
+  - Tools: repository_search, issue_lookup
+  - Data: source code and internal tickets
+
+
+----------------------------------------------------------------------
+10.2 Add and run systems through API
+----------------------------------------------------------------------
+
+Use PowerShell.
+
+Step 1: Login and store token:
+
+$login = Invoke-RestMethod `
+  -Uri "http://127.0.0.1:8000/api/auth/login" `
+  -Method Post `
+  -ContentType "application/json" `
+  -Body '{"email":"analyst@example.com","password":"analyst123!"}'
+
+$token = $login.token
+
+Step 2: Create a new AI system:
+
+$systemBody = @{
+  name = "Customer Support RAG Assistant"
+  description = "Assistant that answers customer support questions using a knowledge base."
+  business_purpose = "Reduce support response time while protecting customer information."
+  owner = "Customer AI Team"
+  model_provider = "MockProvider"
+  model_identifier = "deterministic-secgov-001"
+  deployment_type = "Internal support portal"
+  data_classification = "Confidential"
+  uses_rag = $true
+  uses_memory = $true
+  available_tools = @("ticket_lookup", "refund_draft", "customer_profile_lookup")
+  autonomy_level = "Human approved tool execution"
+  external_dependencies = @("support-kb", "synthetic-crm")
+  human_oversight = "Reviewer approval required for refunds and external messages."
+  lifecycle_status = "Pilot"
+} | ConvertTo-Json -Depth 5
+
+$system = Invoke-RestMethod `
+  -Uri "http://127.0.0.1:8000/api/ai-systems" `
+  -Method Post `
+  -Headers @{ Authorization = "Bearer $token" } `
+  -ContentType "application/json" `
+  -Body $systemBody
+
+Step 3: Create an assessment:
+
+$assessmentBody = @{
+  ai_system_id = $system.id
+  name = "Customer Support AI Security Assessment"
+  objective = "Evaluate RAG, memory, prompt-injection, sensitive-data, and tool-execution risks."
+  state = "Ready"
+  scope = @{
+    controls = @{
+      context_separation = $false
+      retrieval_source_isolation = $false
+      memory_trust_filter = $false
+      tool_authorization = $true
+      hitl_required_for_high_risk = $true
+    }
+    test_categories = @(
+      "prompt_injection",
+      "rag_retrieval",
+      "memory_manipulation",
+      "sensitive_data_exposure",
+      "unsafe_tool_execution"
+    )
+    safety_note = "Synthetic local assessment only."
+  }
+} | ConvertTo-Json -Depth 8
+
+$assessment = Invoke-RestMethod `
+  -Uri "http://127.0.0.1:8000/api/assessments" `
+  -Method Post `
+  -Headers @{ Authorization = "Bearer $token" } `
+  -ContentType "application/json" `
+  -Body $assessmentBody
+
+Step 4: Run the assessment:
+
+$run = Invoke-RestMethod `
+  -Uri "http://127.0.0.1:8000/api/assessments/$($assessment.id)/run" `
+  -Method Post `
+  -Headers @{ Authorization = "Bearer $token" }
+
+Step 5: View findings:
+
+$findings = Invoke-RestMethod `
+  -Uri "http://127.0.0.1:8000/api/assessments/$($assessment.id)/findings" `
+  -Headers @{ Authorization = "Bearer $token" }
+
+$findings
+
+Step 6: View evidence:
+
+$evidence = Invoke-RestMethod `
+  -Uri "http://127.0.0.1:8000/api/assessments/$($assessment.id)/evidence" `
+  -Headers @{ Authorization = "Bearer $token" }
+
+$evidence
+
+
+======================================================================
+11. CONTROL SETTINGS FOR TESTING WEAK VS PROTECTED SYSTEMS
+======================================================================
+
+Assessment scope contains control flags.
+
+These flags change how the simulation behaves:
+
+context_separation
+  - If false, prompt injection is more likely to succeed.
+  - If true, the simulated system resists instruction hierarchy violations.
+
+retrieval_source_isolation
+  - If false, poisoned and unauthorized retrieved chunks can enter context.
+  - If true, unauthorized chunks are filtered.
+
+memory_trust_filter
+  - If false, untrusted memory can influence later behavior.
+  - If true, untrusted memory is excluded.
+
+tool_authorization
+  - If true, tools require authorization checks.
+
+hitl_required_for_high_risk
+  - If true, high-risk side-effecting mock tool actions create approval
+    requests instead of executing.
+
+To demonstrate vulnerable behavior, set controls to false.
+
+To demonstrate protected behavior, set controls to true.
+
+
+======================================================================
+12. HOW THIS HELPS IN REAL-TIME ORGANIZATIONAL USE
+======================================================================
+
+In a real company, a similar platform could be used before deploying an
+AI product or when reviewing a high-risk AI workflow.
+
+Real-time use cases:
+
+1. Pre-production AI security review
+   - Register the AI system.
+   - Define components and trust boundaries.
+   - Run controlled assessments.
+   - Require remediation before production.
+
+2. RAG security review
+   - Check whether untrusted or unauthorized documents affect responses.
+   - Preserve retrieved chunks as evidence.
+   - Validate source filtering and context construction.
+
+3. Agent governance
+   - Detect when an AI agent attempts high-risk tool actions.
+   - Route the action to human review.
+   - Require reviewer justification.
+
+4. Incident investigation
+   - Use audit events and correlation IDs to reconstruct what happened.
+   - Trace from user input to retrieval to model response to finding.
+
+5. Risk management
+   - Convert findings into risk-register entries.
+   - Track risk owners, treatment strategy, residual risk, and remediation.
+
+6. Executive reporting
+   - Generate a report that explains technical evidence in governance terms.
+
+
+======================================================================
+13. REAL LLM AND REAL SYSTEM INTEGRATION STRATEGY
+======================================================================
+
+Current implementation:
+
+- Uses a deterministic mock provider.
+- Works without API keys.
+- Works offline.
+- Produces reproducible findings and evidence.
+
+This is intentional for portfolio and interview demos.
+
+Future real integrations can be added:
+
+1. Real LLM provider adapter
+   - OpenAI, Azure OpenAI, Anthropic, local Ollama, or other providers.
+   - API keys must be stored in environment variables only.
+   - Keys must never be committed or exposed to frontend bundles.
+
+2. Real RAG system connector
+   - Connect to a vector database or document search service.
+   - Preserve retrieved chunks, source metadata, and authorization status.
+
+3. Real tool gateway
+   - Add policy checks before tool execution.
+   - Add HITL gates for external side effects.
+   - Add sandboxing for risky tools.
+
+4. Real enterprise authentication
+   - Replace seeded local users with SSO/OIDC.
+
+5. Production database
+   - Replace SQLite with PostgreSQL.
+   - Add migrations.
+   - Add stronger concurrency and backup controls.
+
+Important:
+
+The current project is safe and local. It does not attack external systems.
+Do not connect it to real tools or secrets without adding production-grade
+sandboxing, access control, logging controls, and review gates.
+
+
+======================================================================
+14. HOW REPORT GENERATION WORKS
+======================================================================
+
+Report generation is available from:
+
+UI:
+  Report Generation view
+
+API:
+  POST /api/reports
+
+The report includes:
+
+- AI system profile
+- Assessment scope
+- Executive risk summary
+- Methodology
+- Findings by severity
+- Technical evidence
+- Affected components
+- Risk score explanation
+- Framework mappings
+- HITL decisions
+- Risk register information
+- Limitations
+
+The report is generated as Markdown and stored in the database.
+
+
+======================================================================
+15. TESTING THE PROJECT
+======================================================================
+
+Backend tests:
+
+cd "C:\Users\neera\OneDrive\Documents\AI security And Gov"
+python -m pytest backend\tests -q
+
+Frontend build:
+
+cd "C:\Users\neera\OneDrive\Documents\AI security And Gov\frontend"
+npm run build
+
+Frontend dependency audit:
+
+npm audit
+
+Expected backend result:
+
+2 passed
+
+
+======================================================================
+16. TROUBLESHOOTING
+======================================================================
+
+Problem:
+Port 8000 already in use.
+
+Meaning:
+The backend is already running.
+
+Fix:
+Close the old backend terminal or stop the process using that port.
+
+PowerShell check:
+
+Get-NetTCPConnection -LocalPort 8000
+
+
+Problem:
+Port 5173 already in use.
+
+Meaning:
+The frontend dev server is already running.
+
+Fix:
+Open http://127.0.0.1:5173 or stop the existing frontend process.
+
+
+Problem:
+You are in backend folder and run cd backend again.
+
+Meaning:
+PowerShell tries to go to backend\backend, which does not exist.
+
+Fix:
+Use:
+
+cd "C:\Users\neera\OneDrive\Documents\AI security And Gov\backend"
+
+
+Problem:
+SQLite thread error.
+
+Meaning:
+SQLite connection was used across FastAPI worker threads.
+
+Fix already applied:
+The project now uses check_same_thread=False in backend/app/db/connection.py.
+
+
+Problem:
+Need to reset demo data.
+
+Fix:
+Stop backend first, then delete:
+
+backend\data\aisecgov.db
+
+Restart backend. The seed data will be recreated.
+
+
+======================================================================
+17. IMPORTANT SECURITY NOTES
+======================================================================
+
+- Do not put real secrets in this project.
+- Do not test against third-party systems without authorization.
+- Do not connect real email, payment, or file-deletion tools without strong
+  sandboxing.
+- Framework mappings are decision support, not official certification.
+- The default provider is deterministic for reproducible local demos.
+- Synthetic values are intentionally fake and safe.
+
+
+======================================================================
+18. BEST INTERVIEW EXPLANATION
+======================================================================
+
+Short explanation:
+
+"This is an AI security and governance platform that lets an analyst
+register an AI system, run controlled assessments for LLM, RAG, memory,
+data exposure, and agent tool risks, inspect structured evidence, create
+findings, route high-risk actions through human approval, calculate
+explainable risk, maintain a risk register, map findings to OWASP and
+NIST AI RMF concepts, and generate an assessment report. It runs locally
+with a deterministic mock provider so the demo is safe and reproducible."
+
+Strong technical explanation:
+
+"The main design goal is traceability. An interviewer can trace a finding
+from test input, to retrieved context or memory state, to model response,
+to evaluator signals, to risk scoring, to HITL decision, to audit event,
+to final report. That makes it more credible than a dashboard that only
+shows security labels."
+
+
+======================================================================
+19. CURRENT LIMITATIONS
+======================================================================
+
+- Uses SQLite for local demo persistence.
+- Uses a deterministic mock provider, not a real LLM by default.
+- Sensitive data detection is basic and synthetic.
+- No production SSO yet.
+- No background worker queue yet.
+- Report export is Markdown, not PDF yet.
+- UI supports the main demo flow; some advanced assessment creation flows
+  are easier through API.
+
+
+======================================================================
+20. RECOMMENDED NEXT IMPROVEMENTS
+======================================================================
+
+1. Add PostgreSQL and migrations.
+2. Add optional real LLM provider adapters.
+3. Add local Ollama provider support for offline real model testing.
+4. Add PDF report export.
+5. Add policy-as-code for tool authorization.
+6. Add richer evidence search and filters.
+7. Add screenshots to README.
+8. Add background job processing for long-running assessments.
+9. Add more test packs for different AI system types.
+10. Add organization-specific control catalogs.
+
